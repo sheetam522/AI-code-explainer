@@ -1,64 +1,60 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import CodeEditor from "@/components/CodeEditor";
+import ExplanationOutput from "@/components/ExplanationOutput";
+import { experimental_useObject as useObject } from "@ai-sdk/react";
+import { explanationSchema } from "@/lib/schema";
 
 export default function Home() {
+  const [code, setCode] = useState<string>("");
+  const [language, setLanguage] = useState<string>("cpp");
+
+  // stream JSON from Next.js server directly to state
+  const { object, submit, isLoading } = useObject({
+    api: "/api/explain",
+    schema: explanationSchema,
+  });
+
+  const handleExplain = async () => {
+    if (!code.trim()) return;
+    submit({ code, language });
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex flex-col h-screen bg-gray-50 text-gray-900 overflow-hidden">
+      {/* Header */}
+      <header className="flex-none flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-white/80 backdrop-blur-sm z-10 shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-xl ring-1 ring-indigo-500/50">
+            A
+          </div>
+          <h1 className="text-xl font-semibold tracking-tight">AI Code Explainer</h1>
+          <span className="text-xs px-2 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium">For Students</span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      </header>
+
+      {/* Main Content: Split Screen */}
+      <main className="flex-1 flex overflow-hidden">
+        {/* Left Panel: Code Editor */}
+        <section className="w-1/2 flex flex-col border-r border-gray-200 bg-white">
+          <CodeEditor
+            code={code}
+            setCode={setCode}
+            language={language}
+            setLanguage={setLanguage}
+            onExplain={handleExplain}
+            isLoading={isLoading}
+          />
+        </section>
+
+        {/* Right Panel: AI Output */}
+        <section className="w-1/2 flex flex-col bg-gray-50 relative">
+          <ExplanationOutput
+            explanation={object as any}
+            isLoading={isLoading}
+          />
+        </section>
       </main>
     </div>
   );
